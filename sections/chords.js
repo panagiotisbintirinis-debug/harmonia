@@ -3,6 +3,7 @@
 import { chord, TYPES, SY, NM, CIRCLE, circlePos } from '../core/chords.js';
 import { tone } from '../core/audio.js';
 import { esc } from '../core/html.js';
+import { miniKeyboard, flashKey } from '../core/minikb.js';
 
 const CHORD_WINDOW = 900;   // ms: νότες που πατήθηκαν μέσα σε τόσο χρόνο μετρούν ως ένα ακόρντο
 const KB_FROM = 48, KB_TO = 83; // Ντο3–Σι5 στο μικρό κλαβιέ
@@ -27,16 +28,6 @@ function circle() {
   return h + `<text x="${C}" y="${C + 4}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">πέμπτες ↻</text></svg>`;
 }
 
-function miniKeyboard(on) {
-  const W = 34; let white = '', black = '', x = 0;
-  for (let m = KB_FROM; m <= KB_TO; m++) {
-    const pc = m % 12, cls = on.includes(m) ? ' on' : '';
-    if ([1,3,6,8,10].includes(pc)) black += `<button class="mb${cls}" data-mk="${m}" style="left:${x - W * .32}px;width:${W * .64}px" aria-label="${esc(NM[pc])}"></button>`;
-    else { white += `<button class="mw${cls}" data-mk="${m}" style="left:${x}px;width:${W}px"><span>${NM[pc]}</span></button>`; x += W; }
-  }
-  return `<div class="mkscroll"><div class="mk" style="width:${x}px">${white}${black}</div></div>`;
-}
-
 export function render() {
   const c = chord(root, type), T = TYPES.find(x => x[0] === type);
   return `<div class="two">
@@ -44,7 +35,7 @@ export function render() {
   <div><h3>Είδος</h3><div class="chips">${TYPES.map(t => `<button class="chip${t[0] === type ? ' on' : ''}" data-ctype="${t[0]}">${t[1]}</button>`).join('')}</div>
   <div class="panel" style="margin-top:14px"><b class="cname">${esc(c.gr)} <span>(${esc(c.sym)})</span></b>
   <p class="mut">Νότες: ${c.names.join(' – ')} · διαστήματα ${T[3].join('-')} ημιτόνια</p>
-  ${miniKeyboard(notes())}
+  ${miniKeyboard(notes(), KB_FROM, KB_TO)}
   <div class="row"><button class="chip" data-cplay="1">▶ Άκουσε</button></div>
   <p id="chk" class="chk">Παίξε τη στο κλαβιέ — όλες τις νότες μαζί, σε όποια οκτάβα θέλεις.</p></div></div></div>`;
 }
@@ -54,7 +45,7 @@ export function noteOn(m) {
   const now = performance.now();
   recent = recent.filter(([, t]) => now - t < CHORD_WINDOW); recent.push([m, now]);
   const el = document.getElementById('chk'); if (!el) return;
-  document.querySelectorAll(`[data-mk="${m}"]`).forEach(k => { k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 300); });
+  flashKey(m, 'hit');
   const c = chord(root, type), got = new Set(recent.map(([n]) => n % 12));
   const wrong = [...got].filter(p => !c.pcs.includes(p));
   if (!wrong.length && c.pcs.every(p => got.has(p))) { el.textContent = `Σωστά! ${c.gr}`; el.className = 'chk ok'; recent = []; }

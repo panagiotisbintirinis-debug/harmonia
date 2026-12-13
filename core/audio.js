@@ -20,9 +20,9 @@ export function tone(m, when = 0, dur = .5) {
   }
 }
 
-export function click(accent) {
+export function click(accent, when = 0) {
   const a = audio(); if (!a) return;
-  const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
   o.type = 'square'; o.frequency.value = accent ? 1600 : 1000;
   g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .05);
   o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + .06);

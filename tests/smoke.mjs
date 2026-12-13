@@ -1,18 +1,8 @@
 // Δοκιμή με τον τρόπο του χρήστη: μενού, τραγούδια με YouTube, συγχορδία στο κλαβιέ, μάθημα 2 με τα πλήκτρα της οθόνης.
 import { chromium } from 'playwright';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname } from 'node:path';
+import { serve } from './serve.mjs';
 
-const root = new URL('../', import.meta.url);
-const TYPES = { '.html':'text/html', '.js':'text/javascript', '.json':'application/json', '.css':'text/css', '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json' };
-const server = createServer(async (req, res) => {
-  const path = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html';
-  try { res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' }); res.end(await readFile(new URL(path, root))); }
-  catch { res.writeHead(404); res.end(); }
-}).listen(0);
-const url = `http://127.0.0.1:${server.address().port}/`;
-
+const { url, close } = await serve();
 const fail = msg => { console.error('ΑΠΟΤΥΧΙΑ: ' + msg); process.exitCode = 1; };
 const browser = await chromium.launch();
 try {
@@ -55,4 +45,4 @@ try {
   if (!/0$/.test(text.trim())) fail('λάθη στο μάθημα: ' + text);
   if (errs.length) fail('σφάλματα σελίδας: ' + errs.join(' | '));
   if (!process.exitCode) console.log(`OK: μενού, τραγούδια (${genres.join(', ')}), YouTube, αναζήτηση, Am στο κλαβιέ, μάθημα 2 (${text})`);
-} finally { await browser.close(); server.close(); }
+} finally { await browser.close(); close(); }
