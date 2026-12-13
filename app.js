@@ -1,6 +1,6 @@
 // Αρμονία: πλαϊνό μενού με τις ενότητες, φόρτωση περιεχομένου, σύνδεση κλαβιέ, οθόνη μαθήματος.
 import { parseNotes } from './core/notes.js';
-import { tone } from './core/audio.js';
+import { tone, audio, noteStart, noteEnd, setPedal, audioReady } from './core/audio.js';
 import { connectMidi } from './core/midi.js';
 import { Keyboard } from './core/keyboard.js';
 import { Player } from './core/player.js';
@@ -72,7 +72,7 @@ document.addEventListener('click', e => {
   else if (d.thmeter) theorySec.meterSound(d.thmeter);
   else if (d.thpiece) openPiece(practicePieces[d.thpiece]);
   else if (d.genre) { songsSec.setGenre(d.genre); render(); }
-  else if (d.midi) connectMidi(midiOpts(true));
+  else if (d.midi) { audio(); connectMidi(midiOpts(true)); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'songq') { songsSec.setQuery(e.target.value); $('songlist').innerHTML = songsSec.list(ctx); } });
 
@@ -96,8 +96,19 @@ const onNote = m => {
   else if (sectionNow().id === 'chords') chordsSec.noteOn(m);
   else if (sectionNow().id === 'theory') theorySec.noteOn(m, render);
 };
-const midiOpts = asked => ({ onNote, onStatus, asked });
-$('midiBtn').onclick = () => connectMidi(midiOpts(true));
+// ήχος του tablet για τις νότες του αρμονίου (κλείνει αν το αρμόνιο ακούγεται μόνο του)
+const SOUND_KEY = 'harmonia.sound';
+let soundOn = localStorage.getItem(SOUND_KEY) !== 'off';
+function showSound() {
+  $('soundBtn').textContent = soundOn ? '🔊 Ήχος από το tablet: ναι' : '🔈 Ήχος από το tablet: όχι';
+  $('soundHint').hidden = !soundOn || audioReady();
+}
+$('soundBtn').onclick = () => { soundOn = !soundOn; localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); audio(); showSound(); };
+// ο Chrome ανοίγει τον ήχο μόνο μετά από άγγιγμα της οθόνης· το πρώτο άγγιγμα τον ενεργοποιεί
+document.addEventListener('pointerdown', () => { audio(); setTimeout(showSound, 100); });
+const fromKeyboard = (m, velocity) => { if (soundOn) noteStart(m, velocity); onNote(m); };
+const midiOpts = asked => ({ onNote: fromKeyboard, onNoteOff: noteEnd, onPedal: setPedal, onStatus, asked });
+$('midiBtn').onclick = () => { audio(); connectMidi(midiOpts(true)); };
 
 // ---------- μάθημα ----------
 const keyboard = new Keyboard($('kb'), $('keys'), m => { tone(m); player.noteOn(m); });
@@ -143,4 +154,5 @@ $('oNext').onclick = () => { $('over').style.display = 'none'; openPiece(all[all
 // ---------- εκκίνηση ----------
 render();
 connectMidi(midiOpts(false));
+showSound();
 loadContent().then(render).catch(e => { $('main').textContent = 'Δεν φόρτωσε το περιεχόμενο: ' + e.message; });

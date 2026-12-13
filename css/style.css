@@ -90,6 +90,8 @@ svg text{font-family:Manrope,system-ui,sans-serif}
 .mk .on{background:var(--gold)}
 .mk .hit{background:var(--ok)!important}
 .chk{font-weight:700;min-height:26px;margin:12px 0 0}.chk.ok{color:var(--ok)}.chk.bad{color:var(--bad)}
+.snd{font-size:13px;min-height:40px;padding:0 10px;text-align:start}
+.hint{color:var(--gold);font-size:12px}
 /* θεωρία */
 .thtitle{font-size:20px}
 .thpage{font-size:18px;line-height:1.6;max-width:820px}.thpage p{margin:0 0 12px}
