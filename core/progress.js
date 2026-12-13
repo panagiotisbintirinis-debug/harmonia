@@ -4,8 +4,9 @@ let data = { stars: {}, days: [] };
 try { data = Object.assign(data, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
 
-const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+export const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 export const today = () => ymd(new Date());
+export const days = () => [...data.days];
 export const stars = id => data.stars[id] || 0;
 
 export function record(id, n) {

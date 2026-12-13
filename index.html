@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="el">
+<html lang="el" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,28 +13,13 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="home">
-  <header class="top"><div class="wrap">
-    <h1>Αρμονία</h1>
-    <p>Πιάνο βήμα-βήμα: νότες, ρυθμός, τραγούδια. Δωρεάν. Σύνδεσε το κλαβιέ με USB ή παίξε στο πληκτρολόγιο της οθόνης.</p>
-    <div class="status">
-      <span class="pill" id="midiPill">Κλαβιέ: έλεγχος…</span>
-      <span class="pill" id="streakPill"></span>
-      <button id="midiBtn" style="background:#fff;color:var(--red)">Σύνδεση κλαβιέ</button>
-    </div>
-  </div></header>
-  <div class="wrap">
-    <h2>Μαθήματα</h2>
-    <div class="grid" id="lessons"></div>
-    <div id="songs"></div>
-    <div class="help"><b>Σύνδεση κλαβιέ στο tablet</b>
-      <ol>
-        <li>Καλώδιο από τη θύρα USB του κλαβιέ σε αντάπτορα USB-OTG (USB-C) στο tablet.</li>
-        <li>Άνοιξε τη σελίδα στον Chrome και πάτησε «Σύνδεση κλαβιέ». Αν ρωτήσει άδεια για συσκευές MIDI, πάτησε «Να επιτρέπεται».</li>
-        <li>Πάτησε ένα πλήκτρο: η ένδειξη πάνω γράφει το όνομα του κλαβιέ.</li>
-      </ol>
-    </div>
-  </div>
+<div id="shell">
+  <aside>
+    <div class="logo">Αρ<em>μ</em>ονία</div>
+    <nav id="nav" aria-label="Ενότητες"></nav>
+    <div class="kbd"><span id="midiPill" class="dot">Κλαβιέ: έλεγχος…</span><button id="midiBtn">Σύνδεση κλαβιέ</button></div>
+  </aside>
+  <main id="main"></main>
 </div>
 
 <div id="lesson" class="wrap">

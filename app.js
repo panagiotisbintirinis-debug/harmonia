@@ -1,51 +1,85 @@
-// Αρμονία: αρχική οθόνη, φόρτωση μαθημάτων και τραγουδιών, σύνδεση κλαβιέ, οθόνη μαθήματος.
+// Αρμονία: πλαϊνό μενού με τις ενότητες, φόρτωση περιεχομένου, σύνδεση κλαβιέ, οθόνη μαθήματος.
 import { parseNotes } from './core/notes.js';
 import { tone } from './core/audio.js';
 import { connectMidi } from './core/midi.js';
 import { Keyboard } from './core/keyboard.js';
 import { Player } from './core/player.js';
+import { esc } from './core/html.js';
 import * as progress from './core/progress.js';
+import * as today from './sections/today.js';
+import * as lessonsSec from './sections/lessons.js';
+import * as songsSec from './sections/songs.js';
+import * as chordsSec from './sections/chords.js';
+import * as progressSec from './sections/progress.js';
+import * as soon from './sections/soon.js';
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const getJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url + ': ' + r.status); return r.json(); };
 
+// ---------- ενότητες ----------
+const SECTIONS = [
+  { id: 'today',    t: 'Σήμερα',             i: '⌂', c: 'var(--red)',    r: c => today.render(c) },
+  { id: 'lessons',  t: 'Μαθήματα',           i: '1', c: 'var(--violet)', r: c => lessonsSec.render(c) },
+  { id: 'theory',   t: 'Θεωρία',             i: '♩', c: 'var(--blue)',   r: () => soon.render('theory'), soon: true },
+  { id: 'chords',   t: 'Συγχορδίες',         i: '♯', c: 'var(--teal)',   r: () => chordsSec.render() },
+  { id: 'lab',      t: 'Εργαστήρι ακόρντων', i: '→', c: 'var(--teal)',   r: () => soon.render('lab'), soon: true },
+  { id: 'songs',    t: 'Τραγούδια',          i: '♫', c: 'var(--red)',    r: c => songsSec.render(c) },
+  { id: 'practice', t: 'Εξάσκηση',           i: '◷', c: 'var(--gold)',   r: () => soon.render('practice'), soon: true },
+  { id: 'progress', t: 'Πρόοδος',            i: '★', c: 'var(--gold)',   r: c => progressSec.render(c) },
+];
+const sectionNow = () => SECTIONS.find(s => s.id === location.hash.slice(1)) || SECTIONS[0];
+
 // ---------- περιεχόμενο ----------
-let lessons = [], genres = [], all = [];
+const ctx = { lessons: [], genres: [], midi: { state: 'ask', text: 'Κλαβιέ: έλεγχος…' } };
+let all = [];
 async function loadContent() {
   const basics = await getJson('lessons/basics.json');
-  lessons = basics.lessons.map(l => ({ ...l, notes: parseNotes(l.notes) }));
+  ctx.lessons = basics.lessons.map(l => ({ ...l, notes: parseNotes(l.notes) }));
   const index = await getJson('songs/index.json');
-  genres = await Promise.all(index.genres.map(async g => ({
+  ctx.genres = await Promise.all(index.genres.map(async g => ({
     ...g, songs: await Promise.all(g.songs.map(async p => { const s = await getJson('songs/' + p); return { ...s, about: `${s.composer} · ${s.hands}`, notes: parseNotes(s.notes) }; }))
   })));
-  all = [...lessons, ...genres.flatMap(g => g.songs)];
+  all = [...ctx.lessons, ...ctx.genres.flatMap(g => g.songs)];
 }
 
-// ---------- αρχική ----------
-function renderHome() {
-  const card = x => `<button class="item" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small>${esc(x.about)}</small>${progress.starHtml(progress.stars(x.id))}</button>`;
-  $('lessons').innerHTML = lessons.map(card).join('');
-  $('songs').innerHTML = genres.map(g => `<h2>${esc(g.title)}</h2><div class="grid">${g.songs.map(card).join('')}</div>`).join('');
-  const s = progress.streak();
-  $('streakPill').textContent = s ? `Εξάσκηση ${s} ${s === 1 ? 'μέρα' : 'μέρες'} στη σειρά` : 'Ξεκίνα τη σημερινή εξάσκηση';
+function render() {
+  const cur = sectionNow();
+  $('nav').innerHTML = SECTIONS.map(s => `<button data-sec="${s.id}" class="${s === cur ? 'cur' : ''}"${s === cur ? ' aria-current="page"' : ''}><span class="ic" style="background:${s.c}">${s.i}</span>${s.t}${s.soon ? '<span class="soonb">σύντομα</span>' : ''}</button>`).join('');
+  $('main').innerHTML = `<h2 class="title">${esc(cur.t)}</h2>` + (all.length ? cur.r(ctx) : '<p>Φόρτωση…</p>');
 }
-document.addEventListener('click', e => { const b = e.target.closest('.item'); if (b) openPiece(all.find(x => x.id === b.dataset.id)); });
+window.addEventListener('hashchange', () => { if ($('lesson').style.display !== 'block') { render(); window.scrollTo(0, 0); } });
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-sec],[data-id],[data-chord],[data-ctype],[data-cplay],[data-mk],[data-genre],[data-midi]'); if (!t) return;
+  const d = t.dataset;
+  if (d.sec) location.hash = d.sec;
+  else if (d.id) openPiece(all.find(x => x.id === d.id));
+  else if (d.chord) { const [r, ty] = d.chord.split(':'); chordsSec.select(+r, ty); render(); chordsSec.play(); }
+  else if (d.ctype) { chordsSec.setType(d.ctype); render(); chordsSec.play(); }
+  else if (d.cplay) chordsSec.play();
+  else if (d.mk) { tone(+d.mk); chordsSec.noteOn(+d.mk); }
+  else if (d.genre) { songsSec.setGenre(d.genre); render(); }
+  else if (d.midi) connectMidi(midiOpts(true));
+});
+document.addEventListener('input', e => { if (e.target.id === 'songq') { songsSec.setQuery(e.target.value); $('songlist').innerHTML = songsSec.list(ctx); } });
 
 // ---------- κλαβιέ ----------
 const STATUS = {
-  unsupported: 'Κλαβιέ: ο browser δεν υποστηρίζει σύνδεση (άνοιξε τη σελίδα στον Chrome)',
-  none: 'Κλαβιέ: δεν βρέθηκε — έλεγξε το καλώδιο USB',
-  blocked: 'Κλαβιέ: η σύνδεση δεν επιτράπηκε — έλεγξε τις άδειες της σελίδας στον Chrome',
-  ask: 'Κλαβιέ: πάτησε «Σύνδεση κλαβιέ»',
+  unsupported: 'Ο browser δεν υποστηρίζει σύνδεση — άνοιξε τη σελίδα στον Chrome',
+  none: 'Δεν βρέθηκε κλαβιέ — έλεγξε το καλώδιο USB',
+  blocked: 'Η σύνδεση δεν επιτράπηκε — έλεγξε τις άδειες της σελίδας στον Chrome',
+  ask: 'Πάτησε «Σύνδεση κλαβιέ»',
 };
 function onStatus(state, name) {
-  const pill = $('midiPill');
-  pill.classList.toggle('ok', state === 'connected');
-  pill.textContent = state === 'connected' ? 'Κλαβιέ: ' + name : STATUS[state];
+  ctx.midi = { state, text: state === 'connected' ? 'Συνδεδεμένο: ' + name : STATUS[state] };
+  $('midiPill').textContent = ctx.midi.text;
+  $('midiPill').classList.toggle('ok', state === 'connected');
   $('midiBtn').style.display = state === 'connected' ? 'none' : '';
+  if (sectionNow().id === 'today' && $('lesson').style.display !== 'block') render();
 }
-const midiOpts = asked => ({ onNote: m => player.noteOn(m), onStatus, asked });
+// κάθε νότα από το κλαβιέ πηγαίνει εκεί που ακούει η σελίδα: στο μάθημα ή στις συγχορδίες
+const onNote = m => { if ($('lesson').style.display === 'block') player.noteOn(m); else if (sectionNow().id === 'chords') chordsSec.noteOn(m); };
+const midiOpts = asked => ({ onNote, onStatus, asked });
 $('midiBtn').onclick = () => connectMidi(midiOpts(true));
 
 // ---------- μάθημα ----------
@@ -69,12 +103,12 @@ const player = new Player({
 let current = null;
 function openPiece(p) {
   current = p;
-  $('home').style.display = 'none'; $('lesson').style.display = 'block'; $('lt').textContent = p.title;
+  $('shell').style.display = 'none'; $('lesson').style.display = 'block'; $('lt').textContent = p.title;
   player.load(p);
   $('msg').textContent = p.about + ' — πάτα «Δείξε μου» να το δεις πρώτα.';
   window.scrollTo(0, 0);
 }
-$('back').onclick = () => { player.reset(); $('lesson').style.display = 'none'; $('home').style.display = 'block'; renderHome(); };
+$('back').onclick = () => { player.reset(); $('lesson').style.display = 'none'; $('shell').style.display = ''; render(); };
 const setMode = m => { player.mode = m; $('mWait').classList.toggle('on', m === 'wait'); $('mRhy').classList.toggle('on', m === 'rhythm'); player.reset(); };
 $('mWait').onclick = () => setMode('wait');
 $('mRhy').onclick = () => setMode('rhythm');
@@ -88,5 +122,6 @@ $('oHome').onclick = () => { $('over').style.display = 'none'; $('back').click()
 $('oNext').onclick = () => { $('over').style.display = 'none'; openPiece(all[all.indexOf(current) + 1]); };
 
 // ---------- εκκίνηση ----------
+render();
 connectMidi(midiOpts(false));
-loadContent().then(renderHome).catch(e => { $('lessons').textContent = 'Δεν φόρτωσαν τα μαθήματα: ' + e.message; });
+loadContent().then(render).catch(e => { $('main').textContent = 'Δεν φόρτωσε το περιεχόμενο: ' + e.message; });
