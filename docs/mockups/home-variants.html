@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Αρμονία — εκδοχές αρχικής</title>
+<meta name="claude:search" content="Τρεις εκδοχές της αρχικής σελίδας μιας εφαρμογής εκμάθησης πιάνου στα ελληνικά, με καρτέλες για μαθήματα, θεωρία, συγχορδίες, εργαστήρι ακόρντων, τραγούδια ανά είδος, εξάσκηση και πρόοδο. Διαλέγεις συγχορδία και βλέπεις τα πλήκτρα της, ή στυλ μουσικής και βλέπεις τα πιθανά επόμενα ακόρντα. Κάθε τραγούδι έχει κουμπί αναζήτησης στο YouTube.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#c8322b;--teal:#0e8c85;--gold:#f0a400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h1,h2,h3{line-height:1.08;margin:0}
+a{color:inherit}
+/* επιλογέας εκδοχής */
+#pick{position:sticky;top:0;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#15181c;color:#fff;font-size:14px}
+#pick b{margin-inline-end:6px}
+#pick button{min-height:36px;background:#2a2f36;color:#fff;font-size:14px}
+#pick button.on{background:var(--red)}
+#pick span{opacity:.75}
+/* κοινά */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.card{border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;text-align:start}
+.card small{opacity:.7;font-size:14px}
+.stars{color:var(--gold);letter-spacing:2px}
+.stars i{font-style:normal;opacity:.25}
+.lvl{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(14,140,133,.14);color:var(--teal)}
+.yt{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;background:#e62117;color:#fff;font-weight:700;font-size:14px;text-decoration:none;align-self:flex-start}
+.yt svg{width:18px;height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;font-weight:700}
+.chip.on{background:var(--teal)!important;color:#fff!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kb{position:relative;height:120px;margin-top:10px;max-width:520px}
+.kb div{position:absolute;top:0;border-radius:0 0 6px 6px}
+.kb .w{background:#fff;border:1px solid #aaa;height:100%}
+.kb .b{background:#1a1a1a;height:62%;z-index:2}
+.kb .on{background:var(--gold)!important}
+.kb .lab{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#555}
+.sug{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.sug button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;min-height:92px;text-align:start}
+.bar{height:8px;border-radius:4px;background:var(--teal);display:block}
+.trail{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.trail span{padding:4px 10px;border-radius:8px;font-weight:700}
+.note{font-size:13px;opacity:.7;margin-top:8px}
+.plan li{margin:6px 0}
+.big{font-size:40px;font-weight:800;line-height:1}
+.search{min-height:44px;border-radius:12px;padding:0 14px;width:min(100%,340px);font-size:16px}
+.sect{margin:0 0 26px}
+.sect>h3{font-size:19px;margin-bottom:10px}
+.tabs-in{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+
+/* ===== Α: καρτέλες πάνω, ανοιχτό ===== */
+.vA{background:#fff;color:#15181c;min-height:100vh}
+.vA header{background:var(--red);color:#fff;padding:22px 20px 0}
+.vA header h1{font-size:38px;font-weight:800}
+.vA header p{margin:6px 0 14px;opacity:.9}
+.vA nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.vA nav button{background:none;color:#fff;border-radius:12px 12px 0 0;opacity:.85;white-space:nowrap}
+.vA nav button.on{background:#fff;color:var(--red);opacity:1}
+.vA main{padding:22px 20px;max-width:1240px;margin:0 auto}
+.vA .card,.vA .sug button{background:#f3f4f6}
+.vA .chip,.vA .search,.vA select{background:#f3f4f6;border:0}
+.vA .trail span{background:#f3f4f6}
+
+/* ===== Β: πλαϊνό μενού, σκούρο ===== */
+.vB{background:#111316;color:#eef0f2;min-height:100vh;display:grid;grid-template-columns:230px minmax(0,1fr)}
+.vB aside{background:#0a0b0d;padding:22px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:52px;height:calc(100vh - 52px)}
+.vB aside h1{font-size:28px;font-weight:800;padding:0 10px 14px;color:#fff}
+.vB aside h1 em{font-style:normal;color:var(--red)}
+.vB aside button{background:none;color:#cfd4da;text-align:start;display:flex;gap:10px;align-items:center}
+.vB aside button.on{background:#1f2328;color:#fff;box-shadow:inset 3px 0 0 var(--red)}
+.vB aside .kbd{margin-top:auto;font-size:13px;color:#8a929b;padding:10px}
+.vB main{padding:26px 26px;max-width:1100px}
+.vB main>h2{font-size:34px;margin-bottom:18px}
+.vB .card,.vB .sug button{background:#1b1f24;color:#eef0f2}
+.vB .chip,.vB .search,.vB select{background:#1b1f24;border:1px solid #2d3238}
+.vB .trail span{background:#1b1f24}
+.vB .lvl{background:rgba(14,140,133,.25);color:#5fd6cd}
+@media(max-width:760px){.vB{grid-template-columns:1fr}.vB aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.vB aside .kbd{display:none}}
+
+/* ===== Γ: πλακίδια, λευκό με τιρκουάζ ===== */
+.vC{background:#f7f8fa;color:#14202b;min-height:100vh}
+.vC .top{display:flex;align-items:center;gap:12px;padding:16px 20px;background:#fff;border-bottom:1px solid #e3e6ea}
+.vC .top h1{font-size:26px;font-weight:800;color:var(--teal)}
+.vC .top .sp{margin-inline-start:auto;font-size:14px;color:#5b636c}
+.vC main{padding:22px 20px;max-width:1240px;margin:0 auto}
+.vC .hero{background:var(--teal);color:#fff;border-radius:20px;padding:22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.vC .hero h2{font-size:30px}
+.vC .hero button{background:#fff;color:var(--teal)}
+@media(max-width:700px){.vC .hero{grid-template-columns:1fr}}
+.vC .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.vC .tile{background:#fff;border:1px solid #e3e6ea;border-radius:18px;padding:18px;text-align:start;min-height:150px;display:flex;flex-direction:column;gap:8px}
+.vC .tile:hover{border-color:var(--teal)}
+.vC .tile b{font-size:20px}
+.vC .tile small{color:#5b636c;font-weight:500}
+.vC .tile .ico{width:44px;height:44px;border-radius:12px;background:rgba(14,140,133,.12);display:grid;place-items:center;color:var(--teal);font-weight:800}
+.vC .back{background:#fff;border:1px solid #e3e6ea;margin-bottom:14px}
+.vC .card,.vC .sug button{background:#fff;border:1px solid #e3e6ea}
+.vC .chip,.vC .search,.vC select{background:#fff;border:1px solid #d5d9de}
+.vC .trail span{background:#fff;border:1px solid #e3e6ea}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="pick"><b>Εκδοχή:</b>
+  <button data-v="A" class="on">Α · Καρτέλες πάνω</button>
+  <button data-v="B">Β · Πλαϊνό μενού</button>
+  <button data-v="C">Γ · Πλακίδια</button>
+  <span>Πρόχειρο για επιλογή · το περιεχόμενο των νέων ενοτήτων είναι δείγμα</span>
+</div>
+<div id="app"></div>
+
+<script>
+{
+// ---------- δεδομένα ----------
+const NM=['Ντο','Ρε♭','Ρε','Μι♭','Μι','Φα','Φα♯','Σολ','Λα♭','Λα','Σι♭','Σι']; // ρίζες με τη συνηθισμένη γραφή
+const LET=['Ντο','Ρε','Μι','Φα','Σολ','Λα','Σι'],LPC=[0,2,4,5,7,9,11];
+const ROOTL=[0,1,1,2,2,3,3,4,5,5,6,6]; // γράμμα κάθε ρίζας του NM
+// σωστή γραφή νότας: γράμμα = ρίζα + βαθμίδα, αλλοίωση = διαφορά ημιτονίων
+function spell(rootPc,iv,deg){const L=(ROOTL[rootPc]+deg)%7,pc=(rootPc+iv)%12;let d=((pc-LPC[L])%12+12)%12;if(d>6)d-=12;return LET[L]+(d===1?'♯':d===2?'𝄪':d===-1?'♭':d===-2?'𝄫':'')}
+const DEG={0:0,2:1,3:2,4:2,5:3,6:4,7:4,8:4,10:6,11:6};
+const SY=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const SECTIONS=[
+ {id:'home',t:'Σήμερα',s:'Συνέχισε από εκεί που έμεινες',i:'⌂'},
+ {id:'lessons',t:'Μαθήματα',s:'Πιάνο βήμα-βήμα, 5 επίπεδα',i:'1'},
+ {id:'theory',t:'Θεωρία',s:'Νότες, ρυθμός, κλίμακες, δρόμοι',i:'♩'},
+ {id:'chords',t:'Συγχορδίες',s:'Όλες, με τα πλήκτρα τους',i:'♯'},
+ {id:'lab',t:'Εργαστήρι ακόρντων',s:'Επόμενα ακόρντα ανά στυλ',i:'→'},
+ {id:'songs',t:'Τραγούδια',s:'Ανά είδος, με αναζήτηση στο YouTube',i:'♫'},
+ {id:'practice',t:'Εξάσκηση',s:'Ημερήσιο πρόγραμμα 15 λεπτών',i:'◷'},
+ {id:'progress',t:'Πρόοδος',s:'Αστέρια, μέρες, επίπεδο',i:'★'},
+];
+const LEVELS=[
+ {t:'Επίπεδο 1 · Πρώτα βήματα',l:['Βρες το Ντο','Ντο – Ρε – Μι','Πέντε δάχτυλα','Αριστερό χέρι','Διάβασε τις νότες','Χέρια εναλλάξ','Και τα δύο μαζί','Πρώτη μελωδία'],st:[3,3,2,1,0,0,0,0]},
+ {t:'Επίπεδο 2 · Και τα δύο χέρια',l:['Συνοδεία με μία νότα','Μελωδία και μπάσο','Πρώτες συγχορδίες','Αλλαγή θέσης'],st:[0,0,0,0]},
+ {t:'Επίπεδο 3 · Μαύρα πλήκτρα',l:['Δίεση και ύφεση','Σολ μείζονα','Φα μείζονα','Λα ελάσσονα'],st:[0,0,0,0]},
+ {t:'Επίπεδο 4 · Ρυθμός',l:['Όγδοα','Παρεστιγμένα','Συγκοπή','Σουίνγκ'],st:[0,0,0,0]},
+ {t:'Επίπεδο 5 · Ανεξάρτητα χέρια',l:['Arpeggio','Walking bass','Συνοδεία μπαλάντας','Ζεϊμπέκικο στο αριστερό'],st:[0,0,0,0]},
+];
+const THEORY=[
+ ['Νότες στο πεντάγραμμο','Κλειδί Σολ και Φα, βοηθητικές γραμμές'],['Διάρκειες','Ολόκληρο, μισό, τέταρτο, όγδοο, παύσεις'],
+ ['Μέτρα','2/4, 3/4, 4/4, 6/8 και ελληνικά 7/8, 9/8'],['Διαστήματα','Από 2η έως 8η, μεγάλα και μικρά'],
+ ['Κλίμακες','Μείζονες, φυσικές/αρμονικές ελάσσονες'],['Οπλισμός και τονικότητες','Κύκλος των πεμπτών'],
+ ['Συγχορδίες τριφωνίες','Πώς χτίζονται, αναστροφές'],['Ελληνικοί δρόμοι','Ουσάκ, Χιτζάζ, Ραστ, Σαμπάχ'],
+];
+const TYPES=[['maj','μείζονα','',[0,4,7]],['min','ελάσσονα','m',[0,3,7]],['7','έβδομης','7',[0,4,7,10]],['maj7','μείζονα 7η','maj7',[0,4,7,11]],['m7','ελάσσονα 7η','m7',[0,3,7,10]],['sus2','sus2','sus2',[0,2,7]],['sus4','sus4','sus4',[0,5,7]],['dim','ελαττωμένη','dim',[0,3,6]],['aug','αυξημένη','aug',[0,4,8]]];
+// εργαστήρι: συγχορδίες ανά βαθμίδα και πιθανότητες μετάβασης (ενδεικτικές)
+const CH={I:[0,'maj'],ii:[2,'min'],iii:[4,'min'],IV:[5,'maj'],V:[7,'maj'],vi:[9,'min'],bVII:[10,'maj'],I7:[0,'7'],IV7:[5,'7'],V7:[7,'7'],Imaj7:[0,'maj7'],ii7:[2,'m7'],iii7:[4,'m7'],vi7:[9,'m7'],IVmaj7:[5,'maj7'],bII7:[1,'7'],
+ i:[9,'min'],iv:[2,'min'],Vm:[4,'maj'],bVIIm:[7,'maj'],bVIm:[5,'maj'],IIIm:[0,'maj']};
+const STYLES={
+ pop:{t:'Ποπ',start:'I',rh:'4/4 · συγχορδίες στους χρόνους ή σταθερά όγδοα',tip:'Αναστροφές για ομαλή κίνηση· sus2/sus4 πριν την επίλυση',m:{I:{V:35,IV:30,vi:25,ii:10},V:{vi:40,I:35,IV:25},vi:{IV:50,V:25,ii:15,iii:10},IV:{I:40,V:35,vi:25},ii:{V:70,IV:30},iii:{vi:60,IV:40}}},
+ rock:{t:'Ροκ',start:'I',rh:'4/4 · δυνατά «power» ακόρντα (ρίζα + 5η)',tip:'♭VII δανεισμένο από τη μιξολύδια, ριφ στην μπάσα',m:{I:{IV:40,bVII:30,V:30},IV:{I:45,V:30,bVII:25},V:{IV:40,I:40,vi:20},bVII:{IV:50,I:50},vi:{IV:50,V:50}}},
+ blues:{t:'Μπλουζ',start:'I7',rh:'Σαφλ (swing όγδοα), μπούγκι-γούγκι μπάσο',tip:'Δωδεκάμετρο: I7 ×4 · IV7 ×2 · I7 ×2 · V7 · IV7 · I7 · V7',m:{I7:{IV7:50,I7:30,V7:20},IV7:{I7:70,V7:30},V7:{IV7:60,I7:40}}},
+ jazz:{t:'Τζαζ',start:'Imaj7',rh:'Swing, walking bass, comping στους χρόνους 2 και 4',tip:'Φωνές «shell»: ρίζα + 3η + 7η· αντικατάσταση τριτόνου (♭II7)',m:{Imaj7:{vi7:35,ii7:35,IVmaj7:15,iii7:15},ii7:{V7:80,bII7:20},V7:{Imaj7:70,vi7:20,iii7:10},bII7:{Imaj7:100},vi7:{ii7:70,IVmaj7:30},iii7:{vi7:70,ii7:30},IVmaj7:{ii7:50,V7:30,Imaj7:20}}},
+ reggae:{t:'Ρέγκε',start:'I',rh:'4/4 · σύντομο ακόρντο στο πίσω χτύπημα (skank), «one drop»',tip:'Κοφτά ακόρντα· η μπάσα κάνει τη μελωδία',m:{I:{IV:50,V:30,vi:20},IV:{I:50,V:50},V:{I:50,IV:30,vi:20},vi:{IV:60,V:40}}},
+ entechno:{t:'Ελληνικό έντεχνο',start:'i',rh:'Ζεϊμπέκικο 9/8, χασάπικο 2/4, καλαματιανό 7/8, απλό 4/4',tip:'Αρμονική ελάσσονα, δρόμοι Ουσάκ/Χιτζάζ, εναλλαγή μείζονα–ελάσσονα',m:{i:{iv:35,Vm:25,bVIIm:25,bVIm:15},iv:{Vm:40,i:35,bVIIm:25},Vm:{i:80,bVIm:20},bVIIm:{bVIm:40,i:30,IIIm:30},bVIm:{Vm:60,bVIIm:40},IIIm:{iv:50,bVIIm:50}}},
+};
+const ROMAN={Vm:'V',bVIIm:'♭VII',bVIm:'♭VI',IIIm:'III',bVII:'♭VII',bII7:'♭II7'};
+const GENRES=[
+ {id:'classical',t:'Κλασική',s:[['Ωδή στη Χαρά','Μπετόβεν',1,1],['Για την Ελίζα','Μπετόβεν',3],['Μινουέτο σε Σολ','Πέτζολντ / Μπαχ',2],['Πρελούδιο σε Ντο','Μπαχ',3],['Κανόνας σε Ρε','Πάχελμπελ',3],['Νανούρισμα','Μπραμς',2],['Πρωινή διάθεση','Γκριγκ',2],['Μικρή νυχτερινή μουσική','Μότσαρτ',3],['Τουρκικό εμβατήριο','Μότσαρτ',4],['Χαμπανέρα','Μπιζέ',3]]},
+ {id:'folk',t:'Λαϊκά διεθνή',s:[['Greensleeves','Παραδοσιακό, Αγγλία',2],['Scarborough Fair','Παραδοσιακό, Αγγλία',2],['Amazing Grace','Παραδοσιακό',1],['When the Saints Go Marching In','Παραδοσιακό',1],['Oh! Susanna','Στίβεν Φόστερ',1],['Au clair de la lune','Παραδοσιακό, Γαλλία',1]]},
+ {id:'greek',t:'Ελληνικά παραδοσιακά',s:[['Κάλαντα Χριστουγέννων','Παραδοσιακό',1],['Σαράντα παλικάρια','Παραδοσιακό',2],['Ο Μενούσης','Παραδοσιακό',2],['Μαρία με τα κίτρινα','Παραδοσιακό',2],['Τζιβαέρι','Παραδοσιακό',3],['Απάνω στην τριανταφυλλιά','Παραδοσιακό',2]],note:'Θα ελεγχθούν ένα-ένα για δικαιώματα πριν μπουν.'},
+ {id:'rag',t:'Ράγκταϊμ & μπλουζ',s:[['The Entertainer','Σκοτ Τζόπλιν',4],['Maple Leaf Rag','Σκοτ Τζόπλιν',5],['St. Louis Blues','Γ. Κ. Χάντι',3]]},
+ {id:'xmas',t:'Χριστουγεννιάτικα',s:[['Άγια Νύχτα','Φ. Γκρούμπερ',1],['Τζίνγκλ Μπελς','Τζ. Πιέρποντ',1,1],['We Wish You a Merry Christmas','Παραδοσιακό',1],['Deck the Halls','Παραδοσιακό',1]]},
+ {id:'kids',t:'Παιδικά',s:[['Λάμπει λάμπει το αστεράκι','Παραδοσιακό',1,1],['Χρόνια Πολλά','Χιλ',1,1],['Frère Jacques','Παραδοσιακό',1]]},
+ {id:'modern',t:'Σύγχρονα (ακόρντα)',s:[['Let It Be','The Beatles',2,0,'C – G – Am – F'],['No Woman, No Cry','Bob Marley',2,0,'C – G – Am – F'],['Knockin’ on Heaven’s Door','Bob Dylan',1,0,'G – D – Am · G – D – C'],['Sweet Home Chicago','Robert Johnson',3,0,'Δωδεκάμετρο μπλουζ'],['Autumn Leaves','Kosma / Prévert',3,0,'ii – V – I'],['Imagine','John Lennon',2,0,'σε τεκμηρίωση']],note:'Σύγχρονα τραγούδια: ακόρντα και σύνδεσμος στο YouTube, χωρίς μελωδία και στίχους (πνευματικά δικαιώματα). Τα ακόρντα θα επιβεβαιωθούν.'},
+];
+
+// ---------- κατάσταση ----------
+let V='A',SEC='home',genre='classical',q='',root=0,type='maj',style='pop',trail=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stars=n=>`<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`;
+const ytUrl=(t,c)=>'https://www.youtube.com/results?search_query='+encodeURIComponent(`${t} ${c} piano`);
+const YT='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9L15.5 12z"/></svg>';
+const chordName=(r,t)=>{const T=TYPES.find(x=>x[0]===t);return{sym:SY[r]+T[2],gr:`${NM[r]} ${T[1]}`,notes:T[3].map(i=>(r+i)%12),names:T[3].map(i=>spell(r,i,DEG[i]))}};
+function miniKb(pcs){let h='',x=0;const W=36;
+ // δύο οκτάβες· φωτίζονται οι νότες στην πρώτη θέση από τη ρίζα
+ const base=pcs[0];const abs=pcs.map(p=>p>=base?p:p+12);
+ for(let m=0;m<24;m++){const pc=m%12,b=[1,3,6,8,10].includes(pc);if(!b){h+=`<div class="w${abs.includes(m)?' on':''}" style="left:${x}px;width:${W}px"><span class="lab">${NM[pc]}</span></div>`;x+=W}}
+ x=0;for(let m=0;m<24;m++){const pc=m%12,b=[1,3,6,8,10].includes(pc);if(!b)x+=W;else h+=`<div class="b${abs.includes(m)?' on':''}" style="left:${x-W*.32}px;width:${W*.64}px"></div>`}
+ return `<div class="kb" style="width:${x}px">${h}</div>`}
+let ac=null;function play(pcs){try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume();const base=pcs[0];pcs.forEach((p,i)=>{const m=60+(p>=base?p:p+12);const t=ac.currentTime+i*.04,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+1.5)})}catch(e){}}
+
+// ---------- ενότητες ----------
+const R={
+ home:()=>`<div class="sect"><h3>Συνέχισε</h3><div class="grid"><div class="card"><span class="lvl">Επίπεδο 1</span><b>4. Αριστερό χέρι</b><small>Ντο ως Σολ μια οκτάβα πιο κάτω</small>${stars(1)}<button style="background:var(--red);color:#fff;align-self:flex-start">Συνέχισε</button></div>
+  <div class="card"><small>Μέρες στη σειρά</small><span class="big">4</span><small>Καλύτερο: 6</small></div><div class="card"><small>Σημερινή εξάσκηση</small><span class="big">6/15′</span><small>λεπτά</small></div></div></div>
+  <div class="sect"><h3>Σήμερα προτείνεται</h3><div class="grid">${[['Θεωρία','Διάρκειες: μισό και τέταρτο'],['Συγχορδίες','Ντο, Φα, Σολ μείζονα'],['Τραγούδι','Ωδή στη Χαρά']].map(x=>`<div class="card"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div></div>`,
+ lessons:()=>LEVELS.map((L,li)=>`<div class="sect"><h3>${L.t}</h3><div class="grid">${L.l.map((n,i)=>`<div class="card"><b>${li===0?i+1+'. ':''}${n}</b>${stars(L.st[i])}${li>0?'<small>Ανοίγει μετά το προηγούμενο επίπεδο</small>':''}</div>`).join('')}</div></div>`).join(''),
+ theory:()=>`<div class="grid">${THEORY.map((x,i)=>`<div class="card"><span class="lvl">Μάθημα ${i+1}</span><b>${x[0]}</b><small>${x[1]}</small><small>Με άσκηση στο κλαβιέ</small></div>`).join('')}</div>`,
+ chords:()=>{const c=chordName(root,type);return `<div class="sect"><h3>Ρίζα</h3><div class="chips">${NM.map((n,i)=>`<button class="chip${i===root?' on':''}" data-root="${i}">${n}</button>`).join('')}</div></div>
+  <div class="sect"><h3>Είδος</h3><div class="chips">${TYPES.map(t=>`<button class="chip${t[0]===type?' on':''}" data-type="${t[0]}">${t[1]}</button>`).join('')}</div></div>
+  <div class="card"><b style="font-size:24px">${esc(c.gr)} <span style="opacity:.6">(${esc(c.sym)})</span></b><small>Νότες: ${c.names.join(' – ')}</small>${miniKb(c.notes)}<button class="chip" data-play="${c.notes.join(',')}" style="align-self:flex-start;margin-top:10px">▶ Άκουσε</button></div>`},
+ lab:()=>{const S=STYLES[style];const cur=trail.length?trail[trail.length-1]:S.start;const nx=S.m[cur]||{};const lbl=k=>{const[r,t]=CH[k];return chordName(r,t)};
+  return `<div class="sect"><h3>Στυλ</h3><div class="chips">${Object.entries(STYLES).map(([k,s])=>`<button class="chip${k===style?' on':''}" data-style="${k}">${s.t}</button>`).join('')}</div></div>
+  <div class="card"><small>${esc(S.rh)}</small><small>Κόλπο: ${esc(S.tip)}</small>
+  <div class="trail">${[S.start,...trail].map(k=>`<span>${esc(lbl(k).sym)}</span>`).join('→')}</div>
+  <b>Τώρα: ${esc(lbl(cur).gr)} (${esc(ROMAN[cur]||cur)})</b>${miniKb(lbl(cur).notes)}
+  <h3 style="margin-top:14px;font-size:17px">Πιθανά επόμενα</h3>
+  <div class="sug">${Object.entries(nx).sort((a,b)=>b[1]-a[1]).map(([k,p])=>`<button data-next="${k}"><b>${esc(lbl(k).sym)}</b><small>${esc(lbl(k).gr)} · ${esc(ROMAN[k]||k)}</small><span class="bar" style="width:${p}%"></span><small>${p}%</small></button>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="chip" data-reset="1">Από την αρχή</button></div>
+  <p class="note">Ενδεικτικά ποσοστά για το πρόχειρο· θα τεκμηριωθούν από βιβλιογραφία. Τονικότητα: Ντο μείζονα (έντεχνο: Λα ελάσσονα).</p></div>`},
+ songs:()=>{const G=GENRES.find(g=>g.id===genre);const all=q?GENRES.flatMap(g=>g.s.map(s=>[...s,g.t])):G.s;const list=all.filter(s=>!q||(s[0]+' '+s[1]).toLowerCase().includes(q.toLowerCase()));
+  return `<div class="row" style="margin-bottom:12px"><input class="search" id="q" type="search" placeholder="Αναζήτηση τραγουδιού ή δημιουργού" value="${esc(q)}"></div>
+  ${q?'':`<div class="tabs-in chips">${GENRES.map(g=>`<button class="chip${g.id===genre?' on':''}" data-genre="${g.id}">${g.t}</button>`).join('')}</div>`}
+  ${!q&&G.note?`<p class="note" style="margin:0 0 12px">${esc(G.note)}</p>`:''}
+  <div class="grid">${list.map(s=>`<div class="card"><b>${esc(s[0])}</b><small>${esc(s[1])}${s[5]?' · '+esc(s[5]):''}</small><div class="row"><span class="lvl">Επίπεδο ${s[2]}</span>${s[3]?'<span class="lvl">Παίζεται τώρα</span>':''}</div>${s[4]?`<small>Ακόρντα: ${esc(s[4])}</small>`:''}<a class="yt" href="${ytUrl(s[0],s[1])}" target="_blank" rel="noopener">${YT} YouTube</a></div>`).join('')||'<p>Δεν βρέθηκε τραγούδι.</p>'}</div>`},
+ practice:()=>`<div class="card"><b>Πρόγραμμα 15 λεπτών</b><ol class="plan"><li>2′ ζέσταμα: πέντε δάχτυλα, και τα δύο χέρια</li><li>3′ κλίμακα της ημέρας: Σολ μείζονα</li><li>3′ θεωρία: διάρκειες</li><li>3′ συγχορδίες: Ντο – Φα – Σολ</li><li>4′ τραγούδι: Ωδή στη Χαρά, «Με ρυθμό» στο 80%</li></ol><button style="background:var(--red);color:#fff;align-self:flex-start">Ξεκίνα</button></div>`,
+ progress:()=>`<div class="grid">${[['Αστέρια','9 / 36'],['Μέρες στη σειρά','4'],['Μαθήματα','4 / 28'],['Τραγούδια','1 / 36'],['Λεπτά εβδομάδας','52']].map(x=>`<div class="card"><small>${x[0]}</small><span class="big">${x[1]}</span></div>`).join('')}</div><p class="note">Δείγμα αριθμών για το πρόχειρο.</p>`,
+};
+const S=id=>SECTIONS.find(s=>s.id===id);
+const kbdState='<span>Κλαβιέ: Yamaha (USB)</span>';
+
+// ---------- τρεις εκδοχές ----------
+function render(){const a=document.getElementById('app');const body=R[SEC]();
+ if(V==='A')a.innerHTML=`<div class="vA"><header><h1>Αρμονία</h1><p>Πιάνο βήμα-βήμα · κλαβιέ συνδεδεμένο</p><nav>${SECTIONS.map(s=>`<button data-sec="${s.id}" class="${s.id===SEC?'on':''}">${s.t}</button>`).join('')}</nav></header><main>${body}</main></div>`;
+ if(V==='B')a.innerHTML=`<div class="vB"><aside><h1>Αρ<em>μ</em>ονία</h1>${SECTIONS.map(s=>`<button data-sec="${s.id}" class="${s.id===SEC?'on':''}"><span style="width:20px;text-align:center">${s.i}</span>${s.t}</button>`).join('')}<div class="kbd">● Κλαβιέ συνδεδεμένο</div></aside><main><h2>${S(SEC).t}</h2>${body}</main></div>`;
+ if(V==='C')a.innerHTML=`<div class="vC"><div class="top"><h1>Αρμονία</h1><span class="sp">● Κλαβιέ συνδεδεμένο</span></div><main>${SEC==='home'?
+   `<div class="hero"><div><h2>Καλή εξάσκηση</h2><p>Συνέχισε: Επίπεδο 1 · 4. Αριστερό χέρι ${stars(1)}</p><button>Συνέχισε</button></div><div><p class="big">4</p><p>μέρες στη σειρά · 6 από 15 λεπτά σήμερα</p></div></div>
+    <div class="tiles">${SECTIONS.slice(1).map(s=>`<button class="tile" data-sec="${s.id}"><span class="ico">${s.i}</span><b>${s.t}</b><small>${s.s}</small></button>`).join('')}</div>`
+   :`<button class="back" data-sec="home">← Αρχική</button><h2 style="font-size:30px;margin-bottom:16px">${S(SEC).t}</h2>${body}`}</main></div>`;
+ const qi=document.getElementById('q');if(qi&&q){qi.focus();qi.setSelectionRange(q.length,q.length)}
+}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.v){V=d.v;document.querySelectorAll('#pick button').forEach(b=>b.classList.toggle('on',b===t));render();window.scrollTo(0,0);return}
+ if(d.sec){SEC=d.sec;render();return}
+ if(d.root){root=+d.root;render();play(chordName(root,type).notes);return}
+ if(d.type){type=d.type;render();play(chordName(root,type).notes);return}
+ if(d.play){play(d.play.split(',').map(Number));return}
+ if(d.style){style=d.style;trail=[];render();return}
+ if(d.next){trail.push(d.next);render();const[r,ty]=CH[d.next];play(chordName(r,ty).notes);return}
+ if(d.reset){trail=[];render();return}
+ if(d.genre){genre=d.genre;render();return}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;render()}});
+render();
+}
+</script>
+</body>
+</html>
