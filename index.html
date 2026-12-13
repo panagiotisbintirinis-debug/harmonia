@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Αρμονία — μαθαίνω πιάνο</title>
+<meta name="description" content="Δωρεάν εκμάθηση πιάνου στα ελληνικά, με ηλεκτρικό κλαβιέ μέσω USB.">
+<meta name="theme-color" content="#d93a32">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Music&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="home">
+  <header class="top"><div class="wrap">
+    <h1>Αρμονία</h1>
+    <p>Πιάνο βήμα-βήμα: νότες, ρυθμός, τραγούδια. Δωρεάν. Σύνδεσε το κλαβιέ με USB ή παίξε στο πληκτρολόγιο της οθόνης.</p>
+    <div class="status">
+      <span class="pill" id="midiPill">Κλαβιέ: έλεγχος…</span>
+      <span class="pill" id="streakPill"></span>
+      <button id="midiBtn" style="background:#fff;color:var(--red)">Σύνδεση κλαβιέ</button>
+    </div>
+  </div></header>
+  <div class="wrap">
+    <h2>Μαθήματα</h2>
+    <div class="grid" id="lessons"></div>
+    <div id="songs"></div>
+    <div class="help"><b>Σύνδεση κλαβιέ στο tablet</b>
+      <ol>
+        <li>Καλώδιο από τη θύρα USB του κλαβιέ σε αντάπτορα USB-OTG (USB-C) στο tablet.</li>
+        <li>Άνοιξε τη σελίδα στον Chrome και πάτησε «Σύνδεση κλαβιέ». Αν ρωτήσει άδεια για συσκευές MIDI, πάτησε «Να επιτρέπεται».</li>
+        <li>Πάτησε ένα πλήκτρο: η ένδειξη πάνω γράφει το όνομα του κλαβιέ.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div id="lesson" class="wrap">
+  <div class="bar">
+    <button id="back" aria-label="Πίσω">←</button>
+    <span class="t" id="lt"></span>
+    <div class="seg" role="group" aria-label="Τρόπος">
+      <button id="mWait" class="on">Περιμένει εμένα</button>
+      <button id="mRhy">Με ρυθμό</button>
+    </div>
+    <button id="names" class="on">Ονόματα νοτών</button>
+    <button id="metro" class="on">Μετρονόμος</button>
+    <label class="spd">Ταχύτητα <input id="speed" type="range" min="40" max="150" step="5" value="100"> <b id="spdv">100%</b></label>
+    <button id="listen">▶ Δείξε μου</button>
+    <button id="start" class="main">Ξεκίνα</button>
+  </div>
+  <div id="staffbox"><svg id="staff" aria-label="Πεντάγραμμο"></svg></div>
+  <div id="msg"></div>
+  <div id="kb"><div id="keys"></div></div>
+</div>
+
+<div id="over"><div class="box">
+  <div class="stars" id="oStars"></div>
+  <h2 id="oTitle" style="margin:8px 0"></h2>
+  <div id="oText" style="color:var(--soft)"></div>
+  <div class="acts"><button id="oAgain">Ξανά</button><button id="oNext" class="main">Επόμενο</button><button id="oHome">Αρχική</button></div>
+</div></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

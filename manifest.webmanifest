@@ -1,0 +1,11 @@
+{
+  "name": "Αρμονία — μαθαίνω πιάνο",
+  "short_name": "Αρμονία",
+  "lang": "el",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#ffffff",
+  "theme_color": "#d93a32",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

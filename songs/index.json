@@ -1,0 +1,7 @@
+{
+  "genres": [
+    {"id":"classical","title":"Κλασική","songs":["classical/ode-to-joy.json"]},
+    {"id":"children","title":"Παιδικά","songs":["children/twinkle.json","children/happy-birthday.json"]},
+    {"id":"christmas","title":"Χριστουγεννιάτικα","songs":["christmas/jingle-bells.json"]}
+  ]
+}

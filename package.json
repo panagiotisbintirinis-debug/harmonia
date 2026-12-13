@@ -1,0 +1,14 @@
+{
+  "name": "harmonia",
+  "private": true,
+  "type": "module",
+  "description": "Αρμονία — δωρεάν εκμάθηση πιάνου στα ελληνικά",
+  "scripts": {
+    "serve": "sh tools/serve.sh",
+    "check": "node tools/check_songs.mjs",
+    "test": "node tools/check_songs.mjs && node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.40.0"
+  }
+}
